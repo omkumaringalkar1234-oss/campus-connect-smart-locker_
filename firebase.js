@@ -1,7 +1,17 @@
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+import {
+  getAuth
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+import {
+  getFirestore
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+// =====================================
+// FIREBASE CONFIGURATION
+// =====================================
 
 const firebaseConfig = {
   apiKey: "AIzaSyCAbbePOum-F_JTR9EOcOmxKnwzLpv-FI4",
@@ -12,14 +22,36 @@ const firebaseConfig = {
   appId: "1:175258884926:web:3bbb741097d2ff0a046a6f"
 };
 
+// =====================================
+// INITIALIZE FIREBASE
+// =====================================
+
 const app = initializeApp(firebaseConfig);
 
+// Firebase Authentication
 const auth = getAuth(app);
+
+// Cloud Firestore Database
 const db = getFirestore(app);
 
-// Make Firebase services available to the existing app.
-window.firebaseServices = { app, auth, db };
+// =====================================
+// MAKE FIREBASE AVAILABLE GLOBALLY
+// =====================================
+
+window.firebaseServices = {
+  app,
+  auth,
+  db
+};
 
 console.log("Firebase initialized successfully!");
 
-export { auth, db };
+// =====================================
+// EXPORT FIREBASE SERVICES
+// =====================================
+
+export {
+  app,
+  auth,
+  db
+};
