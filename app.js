@@ -31,8 +31,11 @@ const $ = id => document.getElementById(id);
 
 function toast(message) {
   const t = $("toast");
+  if (!t) return;
+
   t.textContent = message;
   t.classList.add("show");
+
   setTimeout(() => t.classList.remove("show"), 2600);
 }
 
@@ -74,7 +77,6 @@ function createPasswordChangeScreen() {
       </p>
 
       <form id="passwordChangeForm">
-
         <label for="currentPassword">Current password</label>
         <input
           id="currentPassword"
@@ -124,17 +126,13 @@ function createPasswordChangeScreen() {
         >
           Cancel
         </button>
-
       </form>
     </div>
   `;
 
   document.body.appendChild(screen);
 
-  $("passwordChangeForm").addEventListener(
-    "submit",
-    changePassword
-  );
+  $("passwordChangeForm").addEventListener("submit", changePassword);
 
   $("passwordChangeCancel").addEventListener("click", () => {
     if (!passwordChangeRequired) {
@@ -163,7 +161,7 @@ function openChangePassword(required = false) {
 }
 
 // =====================================
-// CONNECT TO CLOUDFLARE CHANGE PASSWORD
+// CHANGE PASSWORD THROUGH CLOUDFLARE
 // =====================================
 
 async function changePassword(e) {
@@ -178,18 +176,14 @@ async function changePassword(e) {
 
   errorBox.textContent = "";
 
-  if (
-    newPassword.length < 12 ||
-    newPassword.length > 128
-  ) {
+  if (newPassword.length < 12 || newPassword.length > 128) {
     errorBox.textContent =
       "Your new password must contain 12–128 characters.";
     return;
   }
 
   if (newPassword !== confirmPassword) {
-    errorBox.textContent =
-      "The new passwords do not match.";
+    errorBox.textContent = "The new passwords do not match.";
     return;
   }
 
@@ -209,27 +203,22 @@ async function changePassword(e) {
   button.textContent = "Updating...";
 
   try {
-    const response = await fetch(
-      `${API_URL}/change-password`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${authToken}`
-        },
-        body: JSON.stringify({
-          currentPassword,
-          newPassword
-        })
-      }
-    );
+    const response = await fetch(`${API_URL}/change-password`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${authToken}`
+      },
+      body: JSON.stringify({
+        currentPassword,
+        newPassword
+      })
+    });
 
     const data = await response.json();
 
     if (!response.ok || !data.success) {
-      throw new Error(
-        data.message || "Password change failed."
-      );
+      throw new Error(data.message || "Password change failed.");
     }
 
     passwordChangeRequired = false;
@@ -241,9 +230,7 @@ async function changePassword(e) {
 
   } catch (error) {
     console.error("Password change error:", error);
-
-    errorBox.textContent =
-      error.message || "Unable to change password.";
+    errorBox.textContent = error.message || "Unable to change password.";
   } finally {
     button.disabled = false;
     button.textContent = "Update password";
@@ -274,7 +261,6 @@ $("loginForm").addEventListener("submit", async (e) => {
   button.textContent = "Signing in...";
 
   try {
-    // Step 1: Login through Cloudflare
     const loginResponse = await fetch(`${API_URL}/login`, {
       method: "POST",
       headers: {
@@ -288,27 +274,18 @@ $("loginForm").addEventListener("submit", async (e) => {
 
     const loginData = await loginResponse.json();
 
-    if (
-      !loginResponse.ok ||
-      !loginData.success ||
-      !loginData.token
-    ) {
+    if (!loginResponse.ok || !loginData.success || !loginData.token) {
       throw new Error(
-        loginData.message ||
-        "Invalid RBT number or password."
+        loginData.message || "Invalid RBT number or password."
       );
     }
 
-    // Step 2: Verify login token
-    const verifyResponse = await fetch(
-      `${API_URL}/verify-token`,
-      {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${loginData.token}`
-        }
+    const verifyResponse = await fetch(`${API_URL}/verify-token`, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${loginData.token}`
       }
-    );
+    });
 
     const verifyData = await verifyResponse.json();
 
@@ -318,10 +295,8 @@ $("loginForm").addEventListener("submit", async (e) => {
       );
     }
 
-    // Step 3: Store token in memory
     authToken = loginData.token;
 
-    // Step 4: Use verified student information
     const student = verifyData.student;
 
     currentUser = {
@@ -333,8 +308,9 @@ $("loginForm").addEventListener("submit", async (e) => {
       role: "student"
     };
 
-    // Step 5: Show application
+    // Show the application after successful login.
     $("loginScreen").style.display = "none";
+    $("appShell").removeAttribute("hidden");
     $("appShell").style.display = "";
 
     $("sidebarName").textContent = currentUser.name;
@@ -350,22 +326,17 @@ $("loginForm").addEventListener("submit", async (e) => {
 
     renderAll();
 
-    // Step 6: Check whether password change is required
     if (student.mustChangePassword) {
       openChangePassword(true);
     } else {
-      toast(
-        "Login successful. Welcome, " +
-        currentUser.name + "!"
-      );
+      toast("Login successful. Welcome, " + currentUser.name + "!");
     }
 
   } catch (error) {
     console.error("Login error:", error);
 
     $("loginError").textContent =
-      error.message ||
-      "Unable to sign in. Please try again.";
+      error.message || "Unable to sign in. Please try again.";
 
   } finally {
     button.disabled = false;
@@ -381,13 +352,12 @@ $("forgotPasswordLink").addEventListener("click", (e) => {
   e.preventDefault();
 
   $("loginError").style.color = "#c0392b";
-
   $("loginError").textContent =
-    "Password recovery for RBT accounts is not connected yet. Please contact your college administrator.";
+    "Password recovery is not connected yet. Please contact your college administrator.";
 });
 
 // =====================================
-// LOGOUT
+// LOGOUT AND ACCOUNT BUTTONS
 // =====================================
 
 const logoutButton = document.createElement("button");
@@ -396,18 +366,15 @@ logoutButton.className = "nav-link";
 logoutButton.textContent = "↪ Log out";
 logoutButton.id = "logoutButton";
 
-$("sidebar").querySelector(".sidebar-bottom")
-  .appendChild(logoutButton);
+$("sidebar").querySelector(".sidebar-bottom").appendChild(logoutButton);
 
-// Change password button
 const changePasswordButton = document.createElement("button");
 
 changePasswordButton.className = "nav-link";
 changePasswordButton.textContent = "🔒 Change password";
 changePasswordButton.id = "changePasswordButton";
 
-$("sidebar").querySelector(".sidebar-bottom")
-  .appendChild(changePasswordButton);
+$("sidebar").querySelector(".sidebar-bottom").appendChild(changePasswordButton);
 
 changePasswordButton.addEventListener("click", () => {
   openChangePassword(false);
@@ -425,7 +392,10 @@ logoutButton.addEventListener("click", () => {
     $("passwordChangeBackdrop").style.display = "none";
   }
 
+  // Hide the application and show the login screen.
+  $("appShell").setAttribute("hidden", "");
   $("appShell").style.display = "none";
+
   $("loginScreen").style.display = "flex";
 
   $("loginEmail").value = "";
@@ -447,13 +417,14 @@ function go(page) {
     p.classList.remove("active")
   );
 
-  $("page-" + page).classList.add("active");
+  const targetPage = $("page-" + page);
+
+  if (!targetPage) return;
+
+  targetPage.classList.add("active");
 
   document.querySelectorAll(".nav-link[data-page]").forEach(b => {
-    b.classList.toggle(
-      "active",
-      b.dataset.page === page
-    );
+    b.classList.toggle("active", b.dataset.page === page);
   });
 
   const titles = {
@@ -463,7 +434,7 @@ function go(page) {
     admin: "Admin overview"
   };
 
-  $("pageTitle").textContent = titles[page];
+  $("pageTitle").textContent = titles[page] || "Campus Connect";
   $("sidebar").classList.remove("open");
 
   renderAll();
@@ -500,11 +471,7 @@ $("switchRole").onclick = () => {
 
   go(isAdmin ? "admin" : "dashboard");
 
-  toast(
-    isAdmin
-      ? "Admin demo view enabled"
-      : "Student view enabled"
-  );
+  toast(isAdmin ? "Admin demo view enabled" : "Student view enabled");
 };
 
 // =====================================
@@ -528,7 +495,7 @@ function escapeHtml(s) {
 function itemCard(i, collected = false) {
   return `
     <article class="item-card">
-      <div class="item-visual">${i.icon || "▣"}</div>
+      <div class="item-visual">${escapeHtml(i.icon || "▣")}</div>
 
       <div class="item-body">
         <h3>${escapeHtml(i.name)}</h3>
@@ -545,10 +512,10 @@ function itemCard(i, collected = false) {
                  <span class="item-status">COLLECTED</span>
                  <span class="item-location">By ${escapeHtml(i.collector || "student account")}</span>
                </div>`
-            : `<button class="button primary" onclick="requestCollection(${i.id})">Request to collect</button>`
+            : `<button class="button primary" onclick="requestCollection(${Number(i.id)})">Request to collect</button>`
         }
 
-        <button class="complaint-link" onclick="openComplaint(${i.id})">
+        <button class="complaint-link" onclick="openComplaint(${Number(i.id)})">
           ⚑ I'm the owner — raise a complaint
         </button>
       </div>
@@ -590,8 +557,7 @@ function renderItems() {
   $("availableCount").textContent =
     items.filter(i => i.status === "available").length;
 
-  $("adminAvailable").textContent =
-    $("availableCount").textContent;
+  $("adminAvailable").textContent = $("availableCount").textContent;
 }
 
 $("searchInput").addEventListener("input", renderItems);
@@ -673,11 +639,7 @@ $("verifyOtp").onclick = () => {
 
     items.unshift(item);
 
-    record(
-      item.name,
-      "Deposited",
-      "Item stored in compartment A1"
-    );
+    record(item.name, "Deposited", "Item stored in compartment A1");
 
     logs.unshift({
       item: item.name,
@@ -687,9 +649,7 @@ $("verifyOtp").onclick = () => {
       status: "Available"
     });
 
-    $("lockerState").textContent =
-      "Occupied — " + item.name;
-
+    $("lockerState").textContent = "Occupied — " + item.name;
     $("lockerTag").textContent = "OCCUPIED";
 
     toast("Demo locker opened. Item deposited successfully.");
@@ -698,9 +658,7 @@ $("verifyOtp").onclick = () => {
     go("dashboard");
 
   } else if (pendingAction === "collect") {
-    const item = items.find(
-      i => i.id === pendingItemId
-    );
+    const item = items.find(i => i.id === pendingItemId);
 
     if (!item || item.status !== "available") {
       $("otpError").textContent =
@@ -719,11 +677,7 @@ $("verifyOtp").onclick = () => {
 
     lockerOccupied = false;
 
-    record(
-      item.name,
-      "Collected",
-      "Collection recorded for this account"
-    );
+    record(item.name, "Collected", "Collection recorded for this account");
 
     logs.unshift({
       item: item.name,
@@ -738,9 +692,7 @@ $("verifyOtp").onclick = () => {
 
     $("lockerTag").textContent = "AVAILABLE";
 
-    toast(
-      "Collection recorded. Other OTPs for this item would now be invalid."
-    );
+    toast("Collection recorded. Other OTPs for this item would now be invalid.");
 
     closeModal();
     go("dashboard");
@@ -769,9 +721,7 @@ $("depositForm").addEventListener("submit", e => {
   }
 
   if (lockerOccupied) {
-    toast(
-      "The single compartment is occupied. It must be emptied first."
-    );
+    toast("The single compartment is occupied. It must be emptied first.");
     return;
   }
 
@@ -790,12 +740,7 @@ $("depositForm").addEventListener("submit", e => {
     icon: iconMap[$("itemCategory").value] || "▣"
   };
 
-  if (
-    !data.name ||
-    !data.category ||
-    !data.location ||
-    !data.description
-  ) {
+  if (!data.name || !data.category || !data.location || !data.description) {
     return;
   }
 
@@ -834,6 +779,11 @@ function requestCollection(id) {
 // =====================================
 
 function openComplaint(id) {
+  if (!currentUser) {
+    toast("Please sign in first.");
+    return;
+  }
+
   const item = items.find(i => i.id === id);
 
   if (!item) return;
@@ -868,9 +818,7 @@ $("complaintForm").addEventListener("submit", e => {
     return;
   }
 
-  const item = items.find(
-    i => i.id === complaintItemId
-  );
+  const item = items.find(i => i.id === complaintItemId);
 
   if (!item || !currentUser) return;
 
