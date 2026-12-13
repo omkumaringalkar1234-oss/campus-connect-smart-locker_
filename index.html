@@ -9,22 +9,15 @@
 </head>
 <body>
 
-  <!-- LOGIN SCREEN -->
+  <!-- RBT LOGIN SCREEN -->
   <section class="login-screen" id="loginScreen">
     <div class="login-card">
-      <div class="login-brand">
-        <div class="brand-mark">CC</div>
-        <div>
-          <strong>Campus Connect</strong>
-          <small>SMART LOCKER</small>
-        </div>
-      </div>
+      <div class="brand-mark">CC</div>
+      <h1>Campus Connect</h1>
+      <p class="login-subtitle">SMART LOCKER</p>
 
-      <div class="login-heading">
-        <span class="eyebrow">WELCOME BACK</span>
-        <h1>Student Login</h1>
-        <p>Sign in to access your campus smart locker and Lost & Found.</p>
-      </div>
+      <h2>Welcome back</h2>
+      <p>Sign in using your RBT number.</p>
 
       <form id="loginForm">
         <label for="loginEmail">RBT Number</label>
@@ -45,31 +38,27 @@
           required
         />
 
-        <p class="login-error" id="loginError" role="alert"></p>
+        <a href="#" id="forgotPasswordLink">Forgot Password?</a>
 
-        <button class="button primary full" type="submit" id="loginButton">
+        <p class="login-error" id="loginError"></p>
+
+        <button class="button primary full" id="loginButton" type="submit">
           Sign in
         </button>
-
-        <!-- FORGOT PASSWORD LINK -->
-        <p style="text-align:center; margin-top:15px;">
-          <a href="#" id="forgotPasswordLink">Forgot Password?</a>
-        </p>
       </form>
-
-      <p class="login-note">
-        Sign in using your registered RBT number and password.
-        Do not share your password with anyone.
-      </p>
     </div>
   </section>
 
   <!-- MAIN APPLICATION -->
-  <div class="app-shell" id="appShell" style="display:none;">
+  <div class="app-shell" id="appShell" hidden>
+
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-mark">CC</div>
-        <div><strong>Campus Connect</strong><small>SMART LOCKER</small></div>
+        <div>
+          <strong>Campus Connect</strong>
+          <small>SMART LOCKER</small>
+        </div>
       </div>
 
       <div class="profile">
@@ -81,10 +70,10 @@
       </div>
 
       <nav>
-        <button class="nav-link active" data-page="dashboard"><span>▦</span> Dashboard</button>
-        <button class="nav-link" data-page="deposit"><span>＋</span> Deposit an item</button>
-        <button class="nav-link" data-page="activity"><span>◷</span> My activity</button>
-        <button class="nav-link admin-only" data-page="admin"><span>▤</span> Admin panel</button>
+        <button class="nav-link active" data-page="dashboard">▦ Dashboard</button>
+        <button class="nav-link" data-page="deposit">＋ Deposit an item</button>
+        <button class="nav-link" data-page="activity">◷ My activity</button>
+        <button class="nav-link admin-only" data-page="admin">▤ Admin panel</button>
       </nav>
 
       <div class="sidebar-bottom">
@@ -109,6 +98,7 @@
         </div>
       </header>
 
+      <!-- DASHBOARD -->
       <section class="page active" id="page-dashboard">
         <div class="welcome">
           <div>
@@ -174,6 +164,7 @@
         </div>
       </section>
 
+      <!-- DEPOSIT -->
       <section class="page" id="page-deposit">
         <div class="page-intro">
           <span class="eyebrow">HELP SOMEONE FIND THEIR BELONGINGS</span>
@@ -210,10 +201,12 @@
             </label>
 
             <div class="notice">
-              Before depositing, make sure the item is safe to store and does not contain personal or sensitive information that should be handled by college staff.
+              Before depositing, make sure the item is safe to store and does not contain personal or sensitive information.
             </div>
 
-            <button class="button primary full" type="submit">Continue to deposit verification →</button>
+            <button class="button primary full" type="submit">
+              Continue to deposit verification →
+            </button>
           </form>
 
           <aside class="panel side-help">
@@ -231,11 +224,12 @@
         </div>
       </section>
 
+      <!-- ACTIVITY -->
       <section class="page" id="page-activity">
         <div class="page-intro">
           <span class="eyebrow">YOUR ACCOUNT</span>
           <h2>My activity</h2>
-          <p>Review the deposit and collection actions made through this demo account.</p>
+          <p>Review the deposit and collection actions made through this account.</p>
         </div>
 
         <div class="panel table-panel">
@@ -247,10 +241,13 @@
               <tbody id="activityRows"></tbody>
             </table>
           </div>
-          <div class="empty-state" id="activityEmpty">No activity yet. Deposit or collect an item to see it here.</div>
+          <div class="empty-state" id="activityEmpty">
+            No activity yet. Deposit or collect an item to see it here.
+          </div>
         </div>
       </section>
 
+      <!-- ADMIN -->
       <section class="page" id="page-admin">
         <div class="page-intro">
           <span class="eyebrow">RESTRICTED VIEW · DEMO</span>
@@ -305,7 +302,9 @@
               <tbody id="complaintRows"></tbody>
             </table>
           </div>
-          <div class="empty-state" id="complaintsEmpty">No ownership complaints have been submitted.</div>
+          <div class="empty-state" id="complaintsEmpty">
+            No ownership complaints have been submitted.
+          </div>
         </div>
       </section>
     </main>
@@ -319,14 +318,17 @@
       <span class="eyebrow" id="modalEyebrow">SECURE ACCESS</span>
       <h2 id="modalTitle">Verify access</h2>
       <p id="modalText">A one-time password would be sent to your registered contact details.</p>
+
       <div class="demo-code" id="demoCode">
         <span>DEMO OTP</span>
         <strong>246810</strong>
         <small>For prototype testing only</small>
       </div>
+
       <label class="otp-label">Enter 6-digit OTP
         <input id="otpInput" inputmode="numeric" maxlength="6" placeholder="••••••" />
       </label>
+
       <p class="inline-error" id="otpError"></p>
       <button class="button primary full" id="verifyOtp">Verify & continue</button>
       <button class="text-button full" id="cancelModal">Cancel</button>
@@ -360,6 +362,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
+  <!-- JavaScript -->
   <script type="module" src="app.js"></script>
 </body>
 </html>
